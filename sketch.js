@@ -2,6 +2,14 @@ let video;
 let detector;
 let detections = [];
 
+// Request the back camera
+const constraints = {
+  audio: false,
+  video: {
+    facingMode: { exact: "environment" }, // forces back camera
+  },
+};
+
 function preload() {
   detector = ml5.objectDetection("cocossd");
   console.log("uuu");
@@ -16,7 +24,9 @@ function gotDetections(results) {
 function setup() {
   createCanvas(640, 480);
 
-  video = createCapture(VIDEO);
+  video = createCapture(constraints, () => {
+    console.log("camera ready");
+  });
   video.size(width, height);
   video.hide();
 
