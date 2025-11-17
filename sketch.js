@@ -1,47 +1,47 @@
-
 let video;
 let detector;
-let detections =[];
+let detections = [];
 
-function preload () {
-  detector = ml5.objectDetector('cocossd');
-  gotDetections();
-  console.log('uuu')
+function preload() {
+  detector = ml5.objectDetection("cocossd");
+  console.log("uuu");
 }
 
+function gotDetections(results) {
+  detections = results;
 
-function gotDetections (error, results) {
-//if(error){
-//console.error(error);
-//}
- detections = results;
- detector.detect(video, gotDetections);
-
+  console.log(detections);
 }
 
 function setup() {
-  createCanvas(600, 480);
+  createCanvas(640, 480);
+
   video = createCapture(VIDEO);
-  video.size(640, 480);
+  video.size(width, height);
   video.hide();
-  console.log('ready');
-  detector.detect(video, gotDetections);
-  
+
+  detector.detectStart(video, gotDetections);
 }
 
-async function draw() {
+function draw() {
   image(video, 0, 0);
 
-  for(let i = 0; i < detections.length; i++) {
-    let object = detections[i];
-    stroke(255, 0, 0);
-    strokeWeight(4);
-    fill(0, 255, 0, 50);
-    rect(object.x, object.y, object.width, object.height);
-    noFill();
-    fill(0);
-    strokeWeight(0);
-    textSize(24);
-    text(object.label, object.x + 10, object.y - 20);
+  for (let i = 0; i < detections.length; i += 1) {
+    let detection = detections[i];
+
+    if (detection.label !== "person") {
+      // Draw bounding box
+      stroke(0, 255, 0);
+      strokeWeight(4);
+      noFill();
+      rect(detection.x, detection.y, detection.width, detection.height);
+
+      // Draw label
+      noStroke();
+      fill(255);
+      textSize(24);
+      //text(detection.label, detection.x + 10, detection.y + 24);
+      text("pulire pls :)", detection.x + 10, detection.y + 24);
+    }
   }
 }
